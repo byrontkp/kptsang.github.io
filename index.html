@@ -498,6 +498,7 @@ root.innerHTML = `
               ${pdf ? `<a href="${pdf}" target="_blank" rel="noopener">${title}</a>` : title}
             </strong>
             ${meta ? ` <span style="color:var(--muted);">(${meta})</span>` : ""}
+            ${p.links && p.links.ssrn ? ` <a href="${safeText(p.links.ssrn)}" target="_blank" rel="noopener">[SSRN]</a>` : ""}
           </li>
         `;
       }).join("")}
