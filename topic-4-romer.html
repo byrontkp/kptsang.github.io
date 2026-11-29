@@ -16,16 +16,22 @@ svg.plot{display:block;width:100%;height:auto;overflow:visible}.plot text{font-f
 .flow-switch{display:inline-flex;gap:2px;border:1px solid var(--rule);border-radius:6px;padding:2px;background:var(--bg)}
 .flow-switch button{border:0;border-radius:4px;background:transparent;color:var(--muted);font-size:13px;padding:6px 10px;cursor:pointer}
 .flow-switch button[aria-pressed=true]{background:#215651;color:white}
-.sector-map{position:relative;height:260px;margin:4px 0 6px}
+.sector-map{position:relative;height:344px;margin:4px 0 6px}
 .sector-map svg{display:block;width:100%;height:100%}
-.sector-map button{position:absolute;transform:translate(-50%,-50%);min-height:44px;width:min(27%,146px);padding:4px 7px;border:1px solid #8ca49c;border-radius:6px;background:#f8fbf9;color:var(--ink);font:600 14px/1.15 var(--sans);cursor:pointer}
+.sector-map button{position:absolute;transform:translate(-50%,-50%);height:70px;width:min(32%,166px);padding:4px 3px;border:1px solid #8ca49c;border-radius:6px;background:#f8fbf9;color:var(--ink);font:600 14px/1.15 var(--sans);cursor:pointer}
 .sector-map button[aria-pressed=true]{background:#d8eee6;border:2px solid var(--teal)}
 .sector-map [data-sector=households],.sector-map [data-sector=final]{left:21%}
 .sector-map [data-sector=research],.sector-map [data-sector=firms]{left:79%}
-.sector-map [data-sector=households],.sector-map [data-sector=research]{top:62px}
-.sector-map [data-sector=final],.sector-map [data-sector=firms]{top:216px}
+.sector-map [data-sector=households],.sector-map [data-sector=research]{top:85px}
+.sector-map [data-sector=final],.sector-map [data-sector=firms]{top:282px}
 .flow-label{font:12px var(--sans);fill:#455858;stroke:white;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
 .flow-label.active{fill:#07594f;font-weight:600}
+.flow-number{font-weight:700;font-variant-numeric:tabular-nums;fill:#203f3b}
+.sector-map .node-values{display:block;margin-top:3px;font:12px/1.24 var(--sans);color:#344f4b;font-variant-numeric:tabular-nums}
+.sector-map .node-values span{display:inline-block;white-space:nowrap}
+.sector-map .node-values sub{line-height:0}
+#flowUnits{margin:9px 0 0;color:var(--muted);font-size:12px}
+@media(max-width:520px){.sector-map .node-values{font-size:10.5px}}
 .flow-inspector{padding:12px 14px 9px;border:1px solid var(--rule);border-radius:6px}.flow-inspector .sectionhead small{font-size:12px;color:var(--muted)}
 .flow-inspector p{margin:3px 0 6px;font-size:14px}.flow-columns{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px}
 .flow-columns h4{font-size:12px;font-weight:650;margin:5px 0 2px;color:var(--teal)}
@@ -54,16 +60,17 @@ svg.plot{display:block;width:100%;height:auto;overflow:visible}.plot text{font-f
   <button type="button" data-layer="goods" aria-pressed="true">Goods and ideas</button>
   <button type="button" data-layer="payments" aria-pressed="false">Payments and finance</button>
  </div>
+ <p id="flowUnits"></p>
  <div id="sectorMap" class="sector-map">
   <svg id="sectorLines" role="img" aria-labelledby="mapTitle mapDescription"></svg>
-  <button type="button" data-sector="households">Households</button>
-  <button type="button" data-sector="research">Researchers</button>
-  <button type="button" data-sector="final">Final-good firms</button>
-  <button type="button" data-sector="firms">Intermediate firms</button>
+  <button type="button" data-sector="households" aria-label="Households" aria-describedby="householdsValues">Households<span class="node-values" id="householdsValues"></span></button>
+  <button type="button" data-sector="research" aria-label="Researchers" aria-describedby="researchValues">Researchers<span class="node-values" id="researchValues"></span></button>
+  <button type="button" data-sector="final" aria-label="Final-good firms" aria-describedby="finalValues">Final-good firms<span class="node-values" id="finalValues"></span></button>
+  <button type="button" data-sector="firms" aria-label="Intermediate firms" aria-describedby="firmsValues">Intermediate firms<span class="node-values" id="firmsValues"></span></button>
  </div>
  <div class="flow-inspector">
   <div class="sectionhead"><h3 id="sectorName"></h3><small>At year zero</small></div>
-  <p id="sectorExplanation"></p><p class="hint" id="flowUnits"></p>
+  <p id="sectorExplanation"></p>
   <div class="flow-columns">
    <div><h4 id="incomingTitle"></h4><ul id="incoming"></ul></div>
    <div><h4 id="outgoingTitle"></h4><ul id="outgoing"></ul></div>
@@ -239,38 +246,52 @@ let focusSector='research',flowLayer='goods';
 for(const btn of document.querySelectorAll('[data-sector]'))btn.addEventListener('click',()=>{focusSector=btn.dataset.sector;render();});
 for(const btn of document.querySelectorAll('[data-layer]'))btn.addEventListener('click',()=>{flowLayer=btn.dataset.layer;render();});
 
+const compactFlow=new Intl.NumberFormat('en-US',{notation:'compact',maximumSignificantDigits:4});
+function flowNumber(value,decimals=2){
+ if(value!==0&&Math.abs(value)<10**(-decimals))return Number(value.toPrecision(2)).toString();
+ if(Math.abs(value)>=1e15)return value.toExponential(2);
+ if(Math.abs(value)>=10000)return compactFlow.format(value);
+ return num(value,decimals);
+}
+function nodeQuantities(m){
+ const term=(symbol,value)=>'<span>'+symbol+' = '+value+'</span>';
+ $('householdsValues').innerHTML=term('H',num(params.H))+' · '+term('L',num(params.L))+'<br>'+term('ρ',pct(m.rho))+' · '+term('σ',num(params.sigma));
+ $('researchValues').innerHTML=term('A<sub>0</sub>',num(m.A))+'<br>'+term('χ',inputValue('chi',params.chi));
+ $('finalValues').innerHTML=term('α<sub>H</sub>',num(params.ah))+'<br>'+term('α<sub>L</sub>',num(params.al));
+ $('firmsValues').innerHTML=term('P<sub>A</sub>',flowNumber(m.patent))+'<br>'+term('r<sub>C</sub>',pct(m.r));
+}
 function exchanges(m){
  const investment=m.g*m.K,newDesigns=m.g*m.A;
  const designSales=m.patent*newDesigns,productionWages=(1-m.beta)*m.Y;
  const researchWages=m.HA*params.ah*m.Y/m.HY;
  return {
   goods:[
-   ['top','households','research','Research labor','research human capital',num(m.HA)+' units'],
-   ['right','research','firms','New designs','new patented designs',num(newDesigns,3)+'/yr'],
-   ['bottomBack','firms','final','Durables','machine services',num(m.x)+' units of each of '+num(m.A)+' types'],
-   ['bottomOut','final','firms','Investment','goods for new machines',num(investment)+'/yr'],
-   ['leftDown','households','final','Labor','labor and production human capital','L = '+num(params.L)+', production human capital = '+num(m.HY)],
-   ['leftUp','final','households','Goods','consumption goods',num(m.C)+'/yr'],
-   ['loop','research','research','Shared knowledge','existing designs available to researchers',num(m.A)+' designs']
+   ['top','households','research','Research labor','research human capital',flowNumber(m.HA)+' units'],
+   ['right','research','firms','New designs','new patented designs',flowNumber(newDesigns,3)+'/yr'],
+   ['bottomBack','firms','final','Durables','machine services',flowNumber(m.x)+' units of each of '+flowNumber(m.A)+' types',[flowNumber(m.x)+' per type',flowNumber(m.A)+' types']],
+   ['bottomOut','final','firms','Investment','goods for new machines',flowNumber(investment)+'/yr'],
+   ['leftDown','households','final','Labor','labor and production human capital','L = '+flowNumber(params.L)+', production human capital = '+flowNumber(m.HY),[flowNumber(params.L)+' raw',flowNumber(m.HY)+' skilled']],
+   ['leftUp','final','households','Goods','consumption goods',flowNumber(m.C)+'/yr'],
+   ['loop','research','research','Shared knowledge','existing designs available to researchers',flowNumber(m.A)+' designs']
   ],
   payments:[
-   ['topBack','research','households','R&D wages','research wages',num(researchWages)],
-   ['rightUp','firms','research','Patent sales','payments for new designs',num(designSales)],
-   ['bottomThere','final','firms','Rentals','machine rentals',num(m.q*m.x*m.A)],
-   ['bottomReturn','firms','final','Investment','payments for new machines',num(investment)],
-   ['leftDown','households','final','Spending','consumption spending',num(m.C)],
-   ['leftUp','final','households','Wages','production wages',num(productionWages)],
-   ['diagDown','households','firms','Saving','finance for machines and new patents',num(investment+designSales)],
-   ['diagUp','firms','households','Asset income','interest and operating profits',num(m.r*m.K+m.A*m.profit)]
+   ['topBack','research','households','R&D wages','research wages',flowNumber(researchWages)],
+   ['rightUp','firms','research','Patent sales','payments for new designs',flowNumber(designSales)],
+   ['bottomThere','final','firms','Rentals','machine rentals',flowNumber(m.q*m.x*m.A)],
+   ['bottomReturn','firms','final','Investment','payments for new machines',flowNumber(investment)],
+   ['leftDown','households','final','Spending','consumption spending',flowNumber(m.C)],
+   ['leftUp','final','households','Wages','production wages',flowNumber(productionWages)],
+   ['diagDown','households','firms','Saving','finance for machines and new patents',flowNumber(investment+designSales)],
+   ['diagUp','firms','households','Asset income','interest and operating profits',flowNumber(m.r*m.K+m.A*m.profit)]
   ]
  };
 }
 function drawSectorMap(flows){
  const svg=$('sectorLines'),w=$('sectorMap').clientWidth||640,left=w*.21,right=w*.79,mid=w/2;
- const hw=Math.min(w*.27,146)/2,span=Math.min(hw*.45,28),t=62,b=216,edge=24;
- svg.replaceChildren();svg.setAttribute('viewBox','0 0 '+w+' 260');
+ const hw=Math.min(w*.32,166)/2,span=Math.min(hw*.45,28),t=85,b=282,edge=37;
+ svg.replaceChildren();svg.setAttribute('viewBox','0 0 '+w+' 344');
  svgEl('title',{id:'mapTitle'},svg,flowLayer==='goods'?'Goods, services and shared ideas':'Payments and finance');
- svgEl('desc',{id:'mapDescription'},svg,flows.map(f=>sectorNames[f[1]]+' to '+sectorNames[f[2]]+' — '+f[4]).join('. '));
+ svgEl('desc',{id:'mapDescription'},svg,flows.map(f=>sectorNames[f[1]]+' to '+sectorNames[f[2]]+' — '+f[4]+' ('+f[5]+')').join('. '));
  const defs=svgEl('defs',{},svg);
  for(const [id,color] of [['on','#006b64'],['off','#82938d']]){
   const marker=svgEl('marker',{id:'head-'+id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto'},defs);
@@ -279,24 +300,26 @@ function drawSectorMap(flows){
  const start=left+hw+2,end=right-hw-2;
  function segment(x,y,xx,yy,tx,ty,align='middle'){return ['M'+x+' '+y+' L'+xx+' '+yy,tx,ty,align];}
  const line={
-  top:segment(start,t,end,t,mid,t-8),topBack:segment(end,t,start,t,mid,t-8),
-  right:segment(right,t+edge,right,b-edge,right+6,145,'start'),
-  rightUp:segment(right,b-edge,right,t+edge,right+6,145,'start'),
-  bottomBack:segment(end,b-6,start,b-6,mid,b-13),bottomOut:segment(start,b+7,end,b+7,mid,b+23),
-  bottomThere:segment(start,b-6,end,b-6,mid,b-13),bottomReturn:segment(end,b+7,start,b+7,mid,b+23),
-  leftDown:segment(left-span,t+edge,left-span,b-edge,left-span-4,142,'end'),
-  leftUp:segment(left+span,b-edge,left+span,t+edge,left+span+4,162,'start'),
-  diagDown:segment(left+hw*.45,t+edge,right-hw*.63,b-edge,mid-6,135,'end'),
-  diagUp:segment(right-hw*.42,b-edge,left+hw*.68,t+edge,mid+7,165,'start'),
-  loop:['M'+(right+span)+' '+(t-edge)+' V14 H'+(right-span)+' V'+(t-edge),right,11,'middle']
+  top:segment(start,t,end,t,mid,t-22),topBack:segment(end,t,start,t,mid,t-22),
+  right:segment(right,t+edge,right,b-edge,right,166),
+  rightUp:segment(right,b-edge,right,t+edge,right,166),
+  bottomBack:segment(end,b-7,start,b-7,mid,b-52),bottomOut:segment(start,b+7,end,b+7,mid,b+27),
+  bottomThere:segment(start,b-7,end,b-7,mid,b-32),bottomReturn:segment(end,b+7,start,b+7,mid,b+27),
+  leftDown:segment(left-span,t+edge,left-span,b-edge,left-span,147),
+  leftUp:segment(left+span,b-edge,left+span,t+edge,left+span,208),
+  diagDown:segment(left+hw*.34,t+edge,right-hw*.72,b-edge,mid-w*.085,157),
+  diagUp:segment(right-hw*.34,b-edge,left+hw*.72,t+edge,mid+w*.09,208),
+  loop:['M'+(right+span)+' '+(t-edge)+' V29 H'+(right-span)+' V'+(t-edge),right,11,'middle']
  };
  for(const [route,from,to,label] of flows){
   const [d]=line[route],active=from===focusSector||to===focusSector;
   svgEl('path',{d,fill:'none',stroke:active?'#006b64':'#82938d','stroke-width':active?2.3:1.5,'stroke-dasharray':route==='loop'?'4 3':'none','marker-end':'url(#head-'+(active?'on':'off')+')'},svg);
  }
- for(const [route,from,to,label] of flows){
+ for(const [route,from,to,label,,value,lines=[value]] of flows){
   const [,x,y,align]=line[route],active=from===focusSector||to===focusSector;
-  svgEl('text',{x,y,'text-anchor':align,class:'flow-label'+(active?' active':'')},svg,label);
+  const text=svgEl('text',{x,y,'text-anchor':align,class:'flow-label'+(active?' active':'')},svg);
+  svgEl('tspan',{x},text,label);
+  for(const amount of lines)svgEl('tspan',{x,dy:14,class:'flow-number'},text,amount);
  }
 }
 function flowList(element,flows,incoming){
@@ -313,7 +336,8 @@ function fourSectors(m){
  for(const btn of document.querySelectorAll('[data-layer]'))btn.setAttribute('aria-pressed',String(btn.dataset.layer===flowLayer));
  for(const btn of document.querySelectorAll('[data-sector]'))btn.setAttribute('aria-pressed',String(btn.dataset.sector===focusSector));
  const flows=exchanges(m)[flowLayer],cash=flowLayer==='payments';
- setText('flowUnits',cash?'All payments are totals per year, in final-good units.':'');$('flowUnits').hidden=!cash;
+ setText('flowUnits',cash?'Year 0 · All arrow amounts are final-good units per year.':'Year 0 · Annual flows are marked /yr. Machine quantities are per design.');
+ nodeQuantities(m);
  drawSectorMap(flows);
  setText('sectorName',sectorNames[focusSector]);
  const explanations={
