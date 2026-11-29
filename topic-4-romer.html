@@ -12,6 +12,28 @@ svg.plot{display:block;width:100%;height:auto;overflow:visible}.plot text{font-f
 @media(max-width:790px){main{padding:0 15px 25px}.layout{grid-template-columns:1fr;gap:12px;margin-top:16px}.controls{padding:14px 16px}.basic,.extra-params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.examples{margin:8px 0 2px}.parameter{padding:5px 0}.more{margin-top:5px}.view{padding:14px 12px}.allocation{padding:14px}.tabs{gap:10px}.equations{grid-template-columns:1fr}.stat{padding:0 10px}}
 @media(max-width:440px){main{padding:0 10px 20px}.top{font-size:11px}.stat span{font-size:11px}.tabs{gap:4px;padding:0 7px}.tabs button{font-size:13px;flex:1}.sectionhead{align-items:baseline;flex-wrap:wrap;gap:2px}header p{font-size:15px}.parameter em{margin-left:1px}}
 @media print{.controls,.tabs,.scrubber,.linkbtn{display:none}.layout{display:block}.panel{break-inside:avoid}.stats{background:white;color:#172f34}.stat span{color:#172f34}}
+.tabs{flex-wrap:wrap;gap:0 12px}
+.flow-switch{display:inline-flex;gap:2px;border:1px solid var(--rule);border-radius:6px;padding:2px;background:var(--bg)}
+.flow-switch button{border:0;border-radius:4px;background:transparent;color:var(--muted);font-size:13px;padding:6px 10px;cursor:pointer}
+.flow-switch button[aria-pressed=true]{background:#215651;color:white}
+.sector-map{position:relative;height:260px;margin:4px 0 6px}
+.sector-map svg{display:block;width:100%;height:100%}
+.sector-map button{position:absolute;transform:translate(-50%,-50%);min-height:44px;width:min(27%,146px);padding:4px 7px;border:1px solid #8ca49c;border-radius:6px;background:#f8fbf9;color:var(--ink);font:600 14px/1.15 var(--sans);cursor:pointer}
+.sector-map button[aria-pressed=true]{background:#d8eee6;border:2px solid var(--teal)}
+.sector-map [data-sector=households],.sector-map [data-sector=final]{left:21%}
+.sector-map [data-sector=research],.sector-map [data-sector=firms]{left:79%}
+.sector-map [data-sector=households],.sector-map [data-sector=research]{top:62px}
+.sector-map [data-sector=final],.sector-map [data-sector=firms]{top:216px}
+.flow-label{font:12px var(--sans);fill:#455858;stroke:white;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+.flow-label.active{fill:#07594f;font-weight:600}
+.flow-inspector{padding:12px 14px 9px;border:1px solid var(--rule);border-radius:6px}.flow-inspector .sectionhead small{font-size:12px;color:var(--muted)}
+.flow-inspector p{margin:3px 0 6px;font-size:14px}.flow-columns{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px}
+.flow-columns h4{font-size:12px;font-weight:650;margin:5px 0 2px;color:var(--teal)}
+.flow-columns ul{margin:0 0 4px;padding:0;list-style:none}.flow-columns li{font-size:13px;line-height:1.45;margin:0 0 4px}
+.flow-columns strong{font-weight:650;font-variant-numeric:tabular-nums}.wage-check{border-top:1px solid var(--rule);padding-top:7px;color:var(--muted)}
+.planner{margin-top:12px;padding:13px 18px}.planner summary{font-weight:600;font-size:15px}.planner p{font-size:14px;margin-top:7px}
+.planner table{margin-top:8px;border-collapse:collapse;width:100%;font-size:14px}.planner caption{text-align:left;font-size:12px;color:var(--muted)}.planner th,.planner td{padding:5px;text-align:right;border-bottom:1px solid var(--rule)}.planner th:first-child{text-align:left}
+@media(max-width:520px){.tabs{display:grid;grid-template-columns:1fr 1fr;gap:0}.tabs button{padding:8px 4px}.sector-map button{font-size:12px}.flow-label{font-size:11px}.flow-inspector{padding:9px}.flow-columns{grid-template-columns:1fr}.flow-columns h4{margin-top:3px}}
 </style>
 </head>
 <body><main>
@@ -19,14 +41,36 @@ svg.plot{display:block;width:100%;height:auto;overflow:visible}.plot text{font-f
 <h1>Romer (1990) model explorer</h1><p>How much human capital goes into discovering ideas, and how fast does the economy grow?</p></header>
 <div class="layout">
 <aside class="panel controls" aria-label="Model parameters"><div class="control-title"><h2>Your economy</h2><button type="button" class="linkbtn" id="reset">Reset</button></div>
-<div class="examples"><label class="small" for="preset">Classroom experiment</label><select id="preset"><option value="base">Benchmark economy</option><option value="human">Double human capital</option><option value="labor">Double raw labor</option><option value="patience">More patient households</option><option value="corner">Research shuts down</option><option value="custom" disabled>Custom economy</option></select></div>
+<div class="examples"><label class="small" for="preset">Classroom experiment</label><select id="preset"><option value="base">Benchmark economy</option><option value="human">Double human capital</option><option value="labor">Double raw labor</option><option value="integrated">Two fully integrated economies</option><option value="patience">More patient households</option><option value="corner">Research shuts down</option><option value="custom" disabled>Custom economy</option></select></div>
 <div id="basic" class="basic"></div>
 <details class="more"><summary>Production and initial designs</summary><div id="extra" class="extra-params"></div><p class="hint">Each economy starts with capital K₀ = A₀ x̄, its own balanced-growth ratio.</p></details></aside>
 <div class="workspace"><div class="stats" aria-label="Balanced-growth outcomes">
 <div class="stat"><span>Annual growth · g</span><strong id="growth"></strong></div><div class="stat"><span>Interest rate · r<sub>C</sub></span><strong id="interest"></strong></div><div class="stat"><span>Human capital in research</span><strong id="share"></strong></div></div>
 <p id="warning" class="warn" hidden></p>
-<section class="panel"><nav class="tabs" aria-label="Model views"><button data-view="equilibrium" aria-pressed="true" aria-controls="view">Equilibrium</button><button data-view="paths" aria-pressed="false" aria-controls="view">Growth paths</button><button data-view="patent" aria-pressed="false" aria-controls="view">Patent market</button></nav>
+<section class="panel"><nav class="tabs" aria-label="Model views"><button data-view="sectors" aria-pressed="true" aria-controls="view">Four sectors</button><button data-view="equilibrium" aria-pressed="false" aria-controls="view">Equilibrium</button><button data-view="paths" aria-pressed="false" aria-controls="view">Growth paths</button><button data-view="patent" aria-pressed="false" aria-controls="view">Patent market</button></nav>
 <div class="view" id="view"><h2 id="chartTitle"></h2><p class="desc" id="chartDesc"></p>
+<section id="sectorView" hidden aria-label="Four-sector economy">
+ <div class="flow-switch" role="group" aria-label="Diagram layer">
+  <button type="button" data-layer="goods" aria-pressed="true">Goods and ideas</button>
+  <button type="button" data-layer="payments" aria-pressed="false">Payments and finance</button>
+ </div>
+ <div id="sectorMap" class="sector-map">
+  <svg id="sectorLines" role="img" aria-labelledby="mapTitle mapDescription"></svg>
+  <button type="button" data-sector="households">Households</button>
+  <button type="button" data-sector="research">Researchers</button>
+  <button type="button" data-sector="final">Final-good firms</button>
+  <button type="button" data-sector="firms">Intermediate firms</button>
+ </div>
+ <div class="flow-inspector">
+  <div class="sectionhead"><h3 id="sectorName"></h3><small>At year zero</small></div>
+  <p id="sectorExplanation"></p><p class="hint" id="flowUnits"></p>
+  <div class="flow-columns">
+   <div><h4 id="incomingTitle"></h4><ul id="incoming"></ul></div>
+   <div><h4 id="outgoingTitle"></h4><ul id="outgoing"></ul></div>
+  </div>
+  <p class="wage-check" id="sectorIdentity"></p>
+ </div>
+</section>
 <div class="controls-line" id="pathSelect" hidden><label for="quantity">Plot</label><select id="quantity"><option value="Y">Output, Y</option><option value="A">Designs, A</option><option value="K">Physical capital, K</option><option value="C">Consumption, C</option></select></div>
 <div class="legend" id="legend"></div>
 <svg class="plot" id="plot" role="img" aria-label="Model graph"></svg>
@@ -34,6 +78,11 @@ svg.plot{display:block;width:100%;height:auto;overflow:visible}.plot text{font-f
 <div class="scrubber" id="firmControl" hidden><label for="trial">Try a quantity</label><input type="range" id="trial" min="40" max="180" step="1" value="100"><output for="trial" id="trialValue"></output></div>
 <div class="subnumbers" id="subnumbers"></div><p class="note" id="note"></p></div></section>
 <section class="panel allocation" id="allocation"><div class="sectionhead"><h2>Where human capital works</h2><small id="total"></small></div><div class="bar" aria-hidden="true"><span id="researchBar"></span></div><div class="portion-labels"><span>Research, H<sub>A</sub> <b id="research"></b></span><span>Final production, H<sub>Y</sub> <b id="production"></b></span></div></section>
+<details class="panel planner" id="planner"><summary>Does the market put enough human capital into research?</summary>
+<p>Patent owners collect profits on their own durables. Final producers also gain from access to a new variety, and future researchers can build on the discovery for free. Both benefits enter a social planner’s calculation.</p>
+<table id="plannerTable"><caption>Balanced-growth allocations with the same resources and preferences</caption><thead><tr><th scope="col">Allocation</th><th scope="col">Research share</th><th scope="col">Annual growth</th></tr></thead><tbody><tr><th scope="row">Market</th><td id="marketShare"></td><td id="marketGrowth"></td></tr><tr><th scope="row">Social planner</th><td id="plannerShare"></td><td id="plannerGrowth"></td></tr></tbody></table>
+<p id="plannerNote"></p>
+</details>
 </div></div>
 <details class="panel model"><summary>Model equations and assumptions</summary><div class="equations">
 <section><h3>Ideas and human capital</h3><span class="eq">H = H<sub>Y</sub> + H<sub>A</sub> &nbsp; · &nbsp; Ȧ = χ A H<sub>A</sub></span><p>A design can be used repeatedly. Existing ideas make researchers more productive. With fixed research employment, the stock of designs grows at g = χH<sub>A</sub>.</p></section>
@@ -41,12 +90,12 @@ svg.plot{display:block;width:100%;height:auto;overflow:visible}.plot text{font-f
 <section><h3>Saving and research employment</h3><span class="eq">r<sub>C</sub> = ρ + σg &nbsp; · &nbsp; Λ = α<sub>H</sub> / [β(1 − β)]</span><span class="eq">g = max{0, (χH − Λρ) / (1 + σΛ)}</span><p>Production pays α<sub>H</sub>Y/H<sub>Y</sub> per unit of human capital. Research can offer χAP<sub>A</sub>. Time is continuous and one time unit is a year. The two wages coincide when both sectors hire. If χH ≤ Λρ, all human capital works in production. Finite lifetime utility requires r<sub>C</sub> &gt; g.</p></section>
 <section><h3>Balanced-growth paths</h3><span class="eq">Y = A H<sub>Y</sub><sup>α<sub>H</sub></sup> L<sup>α<sub>L</sub></sup> x̄<sup>β</sup> &nbsp; · &nbsp; K = A x̄</span><span class="eq">x̄ = [β² H<sub>Y</sub><sup>α<sub>H</sub></sup> L<sup>α<sub>L</sub></sup> / r<sub>C</sub>]<sup>1/(1−β)</sup></span><p>Each durable uses one unit of capital per unit supplied. There is no depreciation. A, K, Y and C grow together at g, with C = Y − gK. Each experiment compares economies already on their balanced paths.</p></section>
 </div></details>
-<footer class="foot"><span>Paul M. Romer (1990), <cite>Endogenous Technological Change</cite>.</span><span>ECON 3204 · Lecture notes §§4.3–4.8</span></footer><div class="sr" role="status" aria-live="polite" id="live"></div>
+<footer class="foot"><span>Paul M. Romer (1990), <a href="https://doi.org/10.1086/261725"><cite>Endogenous Technological Change</cite></a>.</span><span>ECON 3204 · Lecture notes §§4.3–4.8</span></footer><div class="sr" role="status" aria-live="polite" id="live"></div>
 </main>
 <script>
 'use strict';
 const defaults={H:10,chi:0.8,rho:2,sigma:2,L:10,A:10,ah:0.25,al:0.25};
-const experiments={base:{},human:{H:20},labor:{L:20},patience:{rho:1},corner:{H:2}};
+const experiments={base:{},human:{H:20},labor:{L:20},integrated:{H:20,L:20},patience:{rho:1},corner:{H:2}};
 const fields=[
  ['H','Human capital','H',1,20,.5,'basic'],['chi','Research productivity','χ',.1,1.5,.1,'basic'],
  ['rho','Impatience','ρ',.5,6,.5,'basic'],['sigma','Utility curvature','σ',.5,4,.25,'basic'],
@@ -66,7 +115,7 @@ function solve(p){
  return {chi,rho,beta,lambda,g,r,HA,HY,x,q,profit,patent,A,K,Y,C,threshold:lambda*rho/chi,valid:r-g>1e-10};
 }
 const baseline=solve(defaults);
-let params={...defaults},mode='equilibrium',preset='base';
+let params={...defaults},mode='sectors',preset='base';
 function setText(id,value){$(id).textContent=value;}
 function inputValue(k,v){if(k==='chi'||k==='rho')return num(v)+'%';return num(v);}
 for(const [k,title,symbol,min,max,step,section] of fields){
@@ -150,6 +199,7 @@ function equilibrium(m){
  let message;
  if(m.g<1e-12)message='At or below '+num(m.threshold)+' units of human capital, research cannot bid workers away from production. Design growth is zero and the interest rate equals household impatience.';
  else if(preset==='labor')message='Doubling raw labor leaves both curves in place. Open Growth paths to see why the economy can produce more at the same growth rate.';
+ else if(preset==='integrated')message='Two identical economies each have 10 units of human capital and 10 units of raw labor. A fully integrated economy has 20 of each and a common stock of designs. The larger pool of human capital raises growth from '+pct(baseline.g)+' to '+pct(m.g)+'. This compares balanced paths in isolation and under full integration.';
  else if(preset==='human')message='More human capital shifts the research line up. The higher interest rate partly offsets the gain, but more human capital still enters research.';
  else if(preset==='patience')message='More patient households require a lower return at any given growth rate. Future patent profits are worth more, and research attracts more human capital.';
  else message='At an interest rate of '+pct(m.r)+', research employs '+num(m.HA)+' units of human capital. Their designs grow at '+pct(m.g)+' per year, matching the consumption growth households choose.';
@@ -184,6 +234,119 @@ function patents(m){
  setText('trialValue',num(t*100,0)+'% of x̄');details([['Trial quantity',num(x)],['Rental price',num(q,3)],['Flow profit',num(pi)],['Maximum profit',num(m.profit)]]);
  setText('note','At the monopoly quantity, annual operating profit is '+num(m.profit)+'. Discounting that constant stream at '+pct(m.r)+' gives a patent price of '+num(m.patent)+'. '+(m.g>0?'That patent revenue finances new designs.':'Existing patents still earn profits. Their value is too low to draw human capital into new research at the production wage.'));
 }
+const sectorNames={households:'Households',research:'Researchers',final:'Final-good firms',firms:'Intermediate firms'};
+let focusSector='research',flowLayer='goods';
+for(const btn of document.querySelectorAll('[data-sector]'))btn.addEventListener('click',()=>{focusSector=btn.dataset.sector;render();});
+for(const btn of document.querySelectorAll('[data-layer]'))btn.addEventListener('click',()=>{flowLayer=btn.dataset.layer;render();});
+
+function exchanges(m){
+ const investment=m.g*m.K,newDesigns=m.g*m.A;
+ const designSales=m.patent*newDesigns,productionWages=(1-m.beta)*m.Y;
+ const researchWages=m.HA*params.ah*m.Y/m.HY;
+ return {
+  goods:[
+   ['top','households','research','Research labor','research human capital',num(m.HA)+' units'],
+   ['right','research','firms','New designs','new patented designs',num(newDesigns,3)+'/yr'],
+   ['bottomBack','firms','final','Durables','machine services',num(m.x)+' units of each of '+num(m.A)+' types'],
+   ['bottomOut','final','firms','Investment','goods for new machines',num(investment)+'/yr'],
+   ['leftDown','households','final','Labor','labor and production human capital','L = '+num(params.L)+', production human capital = '+num(m.HY)],
+   ['leftUp','final','households','Goods','consumption goods',num(m.C)+'/yr'],
+   ['loop','research','research','Shared knowledge','existing designs available to researchers',num(m.A)+' designs']
+  ],
+  payments:[
+   ['topBack','research','households','R&D wages','research wages',num(researchWages)],
+   ['rightUp','firms','research','Patent sales','payments for new designs',num(designSales)],
+   ['bottomThere','final','firms','Rentals','machine rentals',num(m.q*m.x*m.A)],
+   ['bottomReturn','firms','final','Investment','payments for new machines',num(investment)],
+   ['leftDown','households','final','Spending','consumption spending',num(m.C)],
+   ['leftUp','final','households','Wages','production wages',num(productionWages)],
+   ['diagDown','households','firms','Saving','finance for machines and new patents',num(investment+designSales)],
+   ['diagUp','firms','households','Asset income','interest and operating profits',num(m.r*m.K+m.A*m.profit)]
+  ]
+ };
+}
+function drawSectorMap(flows){
+ const svg=$('sectorLines'),w=$('sectorMap').clientWidth||640,left=w*.21,right=w*.79,mid=w/2;
+ const hw=Math.min(w*.27,146)/2,span=Math.min(hw*.45,28),t=62,b=216,edge=24;
+ svg.replaceChildren();svg.setAttribute('viewBox','0 0 '+w+' 260');
+ svgEl('title',{id:'mapTitle'},svg,flowLayer==='goods'?'Goods, services and shared ideas':'Payments and finance');
+ svgEl('desc',{id:'mapDescription'},svg,flows.map(f=>sectorNames[f[1]]+' to '+sectorNames[f[2]]+' — '+f[4]).join('. '));
+ const defs=svgEl('defs',{},svg);
+ for(const [id,color] of [['on','#006b64'],['off','#82938d']]){
+  const marker=svgEl('marker',{id:'head-'+id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto'},defs);
+  svgEl('path',{d:'M0 0L10 5L0 10Z',fill:color},marker);
+ }
+ const start=left+hw+2,end=right-hw-2;
+ function segment(x,y,xx,yy,tx,ty,align='middle'){return ['M'+x+' '+y+' L'+xx+' '+yy,tx,ty,align];}
+ const line={
+  top:segment(start,t,end,t,mid,t-8),topBack:segment(end,t,start,t,mid,t-8),
+  right:segment(right,t+edge,right,b-edge,right+6,145,'start'),
+  rightUp:segment(right,b-edge,right,t+edge,right+6,145,'start'),
+  bottomBack:segment(end,b-6,start,b-6,mid,b-13),bottomOut:segment(start,b+7,end,b+7,mid,b+23),
+  bottomThere:segment(start,b-6,end,b-6,mid,b-13),bottomReturn:segment(end,b+7,start,b+7,mid,b+23),
+  leftDown:segment(left-span,t+edge,left-span,b-edge,left-span-4,142,'end'),
+  leftUp:segment(left+span,b-edge,left+span,t+edge,left+span+4,162,'start'),
+  diagDown:segment(left+hw*.45,t+edge,right-hw*.63,b-edge,mid-6,135,'end'),
+  diagUp:segment(right-hw*.42,b-edge,left+hw*.68,t+edge,mid+7,165,'start'),
+  loop:['M'+(right+span)+' '+(t-edge)+' V14 H'+(right-span)+' V'+(t-edge),right,11,'middle']
+ };
+ for(const [route,from,to,label] of flows){
+  const [d]=line[route],active=from===focusSector||to===focusSector;
+  svgEl('path',{d,fill:'none',stroke:active?'#006b64':'#82938d','stroke-width':active?2.3:1.5,'stroke-dasharray':route==='loop'?'4 3':'none','marker-end':'url(#head-'+(active?'on':'off')+')'},svg);
+ }
+ for(const [route,from,to,label] of flows){
+  const [,x,y,align]=line[route],active=from===focusSector||to===focusSector;
+  svgEl('text',{x,y,'text-anchor':align,class:'flow-label'+(active?' active':'')},svg,label);
+ }
+}
+function flowList(element,flows,incoming){
+ element.replaceChildren();
+ for(const [,from,to,,name,value] of flows){
+  const li=document.createElement('li'),amount=document.createElement('strong');
+  const other=from===to?'Shared stock':sectorNames[incoming?from:to];
+  amount.textContent=value;li.append(document.createTextNode(other+' · '+name+' '),amount);element.append(li);
+ }
+}
+function fourSectors(m){
+ setText('chartTitle','How the four sectors fit together');
+ setText('chartDesc','Select a sector to trace its exchanges. Switch layers to see who pays whom.');
+ for(const btn of document.querySelectorAll('[data-layer]'))btn.setAttribute('aria-pressed',String(btn.dataset.layer===flowLayer));
+ for(const btn of document.querySelectorAll('[data-sector]'))btn.setAttribute('aria-pressed',String(btn.dataset.sector===focusSector));
+ const flows=exchanges(m)[flowLayer],cash=flowLayer==='payments';
+ setText('flowUnits',cash?'All payments are totals per year, in final-good units.':'');$('flowUnits').hidden=!cash;
+ drawSectorMap(flows);
+ setText('sectorName',sectorNames[focusSector]);
+ const explanations={
+  households:'Households own labor, human capital and firms. Their choice between consuming today and saving determines the return required to finance machines and designs.',
+  research:'A discovery gives its buyer the exclusive right to supply a new durable. It also adds to the stock of ideas that every researcher can use freely.',
+  firms:'An intermediate firm buys a design, commits physical capital to its machines and rents their services to final producers. The markup generates the income that makes the patent valuable.',
+  final:'Competitive final-good firms hire labor and human capital and rent the available varieties of machines. Their output can be consumed or turned into more machines.'
+ };
+ setText('sectorExplanation',explanations[focusSector]);
+ setText('incomingTitle',cash?'Money received':'Inputs received');setText('outgoingTitle',cash?'Money paid or invested':'Goods or services supplied');
+ if(focusSector==='households'&&!cash)setText('incomingTitle','Goods received');
+ flowList($('incoming'),flows.filter(f=>f[2]===focusSector),true);
+ flowList($('outgoing'),flows.filter(f=>f[1]===focusSector&&f[2]!==focusSector),false);
+ const productionWage=params.ah*m.Y/m.HY,researchOffer=m.chi*m.A*m.patent;
+ const statements={
+  households:cash?'Household saving finances '+num(m.g*m.K)+' of new machines and '+num(m.patent*m.g*m.A)+' of new patents each year.':'Human capital can work in either sector. The '+num(params.H)+' available units split into '+num(m.HY)+' in production and '+num(m.HA)+' in research.',
+  research:cash?'New patent sales bring in '+num(m.patent*m.g*m.A)+' per year. With competitive research, this pays the entire research wage bill.':'One unit of research human capital can create '+num(m.chi*m.A,3)+' designs per year. Selling each at '+num(m.patent)+' would earn '+num(researchOffer)+' per year, compared with a wage of '+num(productionWage)+' in final production.',
+  firms:'Per variety, the rental price is '+num(m.q,3)+' and the flow cost per unit is '+num(m.r,3)+'. Annual operating profit of '+num(m.profit)+' supports a one-time patent price of '+num(m.patent)+'.',
+  final:cash?'Production wages and machine rentals exhaust final-firm revenue of '+num(m.Y)+' per year.':'Final output of '+num(m.Y)+' per year supplies '+num(m.C)+' for consumption and '+num(m.g*m.K)+' for physical investment.'
+ };
+ setText('sectorIdentity',statements[focusSector]);
+}
+function plannerComparison(m){
+ const theta=params.ah/(params.ah+params.al),potential=m.chi*params.H;
+ const g=Math.max(0,(potential-theta*m.rho)/(1+theta*(params.sigma-1)));
+ const admissible=m.valid&&g<potential&&m.rho>(1-params.sigma)*g+1e-10;
+ $('plannerTable').hidden=!admissible;
+ if(!admissible){setText('plannerNote','These settings do not give two finite-utility balanced-growth paths to compare.');return;}
+ setText('marketGrowth',pct(m.g));setText('marketShare',pct(m.HA/params.H,1));
+ setText('plannerGrowth',pct(g));setText('plannerShare',pct(g/potential,1));
+ setText('plannerNote',g<=1e-10?'At these settings both allocations devote all human capital to final production.':'The planner assigns '+num(g/m.chi)+' of the '+num(params.H)+' units of human capital to research. The market assigns '+num(m.HA)+'. Each row describes its own balanced-growth path.');
+}
+
 function render(){
  const m=solve(params);
  for(const [k] of fields){$('param-'+k).value=params[k];$('param-'+k).setAttribute('aria-valuetext',inputValue(k,params[k]));setText('value-'+k,inputValue(k,params[k]));}
@@ -194,9 +357,13 @@ function render(){
  setText('warning','No finite-utility balanced-growth equilibrium at these settings. The candidate growth rate is '+pct(m.g)+' and the return is '+pct(m.r)+'. A finite household value requires the return to exceed growth. Increase σ or ρ to restore the condition.');
  $('allocation').hidden=!m.valid;$('researchBar').style.width=pct(m.HA/params.H,5);setText('research',num(m.HA));setText('production',num(m.HY));setText('total',num(params.H)+' units of human capital');
  $('pathSelect').hidden=mode!=='paths'||!m.valid;$('timeControl').hidden=$('pathSelect').hidden;$('firmControl').hidden=mode!=='patent'||!m.valid;
- const blocked=!m.valid&&mode!=='equilibrium';$('plot').hidden=blocked;$('legend').hidden=blocked;$('subnumbers').hidden=blocked;
- if(blocked){setText('chartTitle',mode==='paths'?'Levels and growth over time':'What makes a patent valuable?');setText('chartDesc','These outcomes require a finite-utility equilibrium.');setText('note','Select Equilibrium to inspect the candidate intersection, or change the parameters.');}
- else if(mode==='equilibrium')equilibrium(m);else if(mode==='paths')paths(m);else patents(m);
+ const sectors=mode==='sectors',blocked=!m.valid&&mode!=='equilibrium';
+ $('sectorView').hidden=!sectors||blocked;
+ $('plot').toggleAttribute('hidden',sectors||blocked);$('legend').hidden=sectors||blocked;$('subnumbers').hidden=sectors||blocked;
+ $('note').hidden=sectors&&!blocked;
+ plannerComparison(m);
+ if(blocked){setText('chartTitle',sectors?'How the four sectors fit together':mode==='paths'?'Levels and growth over time':'What makes a patent valuable?');setText('chartDesc','These outcomes require a finite-utility equilibrium.');setText('note','Select Equilibrium to inspect the candidate intersection, or change the parameters.');}
+ else if(sectors)fourSectors(m);else if(mode==='equilibrium')equilibrium(m);else if(mode==='paths')paths(m);else patents(m);
  setText('live',m.valid?'Annual growth '+pct(m.g)+', interest '+pct(m.r)+', research share '+pct(m.HA/params.H,1)+'.':'No finite-utility equilibrium.');
 }
 render();
