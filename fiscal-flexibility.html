@@ -25,7 +25,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-
 .shell{display:grid;grid-template-columns:minmax(248px,.86fr) minmax(0,2.04fr);gap:18px;align-items:start}
 .panel{border:1px solid var(--line);background:white;border-radius:11px}
 .controls,.entry,.chartcard{padding:20px}
-.controlHead,.linehead,.barlabel,.legend,.choices,.mast,.presets,.tabs{display:flex;align-items:center;gap:8px}
+.controlHead,.linehead,.barlabel,.legend,.choices,.mast,.tabs{display:flex;align-items:center;gap:8px}
 .controlHead,.linehead,.barlabel{justify-content:space-between}
 .link{border:0;background:transparent;padding:5px 0;color:var(--teal);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .control{margin-top:22px}
@@ -34,9 +34,29 @@ button:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-
 input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--teal);min-height:28px}
 .small,.marks,.description,.caption,.foot,.units{font-size:13px;color:var(--soft)}
 .marks{display:flex;justify-content:space-between;font-size:12px;margin-top:-3px}
-.presets{flex-wrap:wrap;gap:6px;margin:11px 0 0}
-.preset{border:1px solid var(--line);background:white;color:var(--ink);border-radius:5px;font-size:12px;padding:6px 8px}
-.preset:hover,.switch:hover{background:var(--pale)}
+.switch:hover{background:var(--pale)}
+.walk{margin:0 0 18px;padding:clamp(15px,2.2vw,25px)}
+.walknav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
+.walknav button{font-size:14px;padding:7px 11px;border:1px solid var(--line);border-radius:5px;color:var(--ink);background:#fff}
+.walknav button:hover{background:var(--pale)}
+.walknav button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+.walkbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.83fr);gap:clamp(18px,4vw,48px);align-items:start}
+.walkbody h3{font:600 20px/1.25 var(--serif);margin:0 0 5px}
+.walkbody p{font-size:15px;color:var(--soft);max-width:64ch}
+.walkbody .link{margin-top:8px}
+.odds{border-left:1px solid var(--line);padding-left:20px}
+.odds table{width:100%;border-collapse:collapse;font-size:13px}
+.odds caption{text-align:left;font-weight:650;color:var(--ink);margin-bottom:4px;font-size:14px}
+.odds th,.odds td{text-align:right;padding:5px 0 5px 6px;vertical-align:bottom}
+.odds th:first-child{text-align:left;padding-left:0}
+.odds thead th{font-weight:500;color:var(--soft);font-size:12px;border-bottom:1px solid var(--line)}
+.odds tbody th{font-weight:500}.odds tbody tr+tr{border-top:1px solid #e4ebe7}
+.odds .small{font-size:12px;margin-top:4px}
+.grants{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;margin:12px 0 6px}
+.grants i{height:8px;background:#d8e2dc;border-radius:1px}.grants i.available{background:var(--teal)}
+.gridkey{display:flex;justify-content:space-between;gap:8px;color:var(--soft);font-size:12px}
+.gridkey b{color:var(--teal)}
+@media(max-width:820px){.walkbody{grid-template-columns:1fr;gap:14px}.odds{border-left:0;padding:10px 0 0;border-top:1px solid var(--line)}}
 fieldset{border:0;padding:0;margin:0;min-width:0}
 fieldset legend{padding:0;margin:0 0 6px}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #9fb7ab;border-radius:6px;overflow:hidden}
@@ -45,9 +65,6 @@ fieldset legend{padding:0;margin:0 0 6px}
 .choices button[aria-pressed=true]{background:var(--teal);color:#fff;font-weight:600}
 .choices button:focus-visible{outline-offset:-4px}
 .controls .small{margin-top:9px}
-.intuition{margin-top:19px;border-top:1px solid var(--line);padding-top:15px}
-.intuition h3{margin-bottom:4px}
-.intuition p{font-size:14px;color:var(--soft)}
 .right{min-width:0;display:grid;gap:14px}
 .tabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:#edf2ee;border-radius:7px;align-self:start;width:fit-content}
 .tabs button{border:0;background:transparent;border-radius:4px;color:var(--soft);padding:6px 10px;font-weight:600;font-size:13px}
@@ -78,28 +95,43 @@ details ul{padding-left:20px}
 details .choices{margin:11px 0 4px;max-width:350px}
 .foot{margin:17px 0 0;padding-top:12px;border-top:1px solid var(--line)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:760px){.shell{grid-template-columns:1fr}.control{margin-top:14px}.controls,.entry,.chartcard{padding:16px}.sub{grid-template-columns:1fr}.mast{line-height:1.25}.mast span{text-align:right}.intuition{margin-top:12px;padding-top:10px}.charthead h2{font-size:24px}.bargrid{gap:11px}.chartcard{min-width:0}header{margin:20px 0 16px}.barlabel{flex-wrap:wrap}.shell{gap:12px}}
-@media print{body{background:white}.presets,.link,.tabs{display:none}.shell{display:block}.panel{break-inside:avoid;margin:8px 0}}
+@media(max-width:760px){.shell{grid-template-columns:1fr}.control{margin-top:14px}.controls,.entry,.chartcard{padding:16px}.sub{grid-template-columns:1fr}.mast{line-height:1.25}.mast span{text-align:right}.charthead h2{font-size:24px}.bargrid{gap:11px}.chartcard{min-width:0}header{margin:20px 0 16px}.barlabel{flex-wrap:wrap}.shell{gap:12px}}
+@media print{body{background:white}.walknav,.link,.tabs{display:none}.shell{display:block}.panel{break-inside:avoid;margin:8px 0}}
 </style>
 </head>
 <body><main>
 <div class="mast"><strong>The Political Cost of Fiscal Flexibility</strong><span>Kwok Ping Tsang</span></div>
 <header><h1>Who lobbies over cash grants?</h1>
-<p>A cash grant goes to a household, but where that household shops matters to merchants. Give an agency room to change who gets the grants and watch which businesses find it worthwhile to speak up.</p></header>
+<p>Imagine a legislature funding <strong>100 equal cash grants</strong>. Under the standing rule, all 100 go to group B. The legislature sets a cap before it knows who will need help. A 30% cap lets the agency move up to 30 grants to group A after it learns which group needs them more.</p>
+<p>Households spend their grants where they choose. A’s spending benefits one merchant. B’s spending benefits several. The agency cares about need. A’s merchant wants the grants moved in either case, even when B needs them more.</p></header>
 <noscript>This interactive example requires JavaScript. In the paper’s example, full discretion maximizes welfare with four opposing merchants. When six share the same loss, a cap near 12% does best.</noscript>
+<section class="walk panel" aria-labelledby="walkTitle"><h2 id="walkTitle">Follow the 100 grants</h2>
+<div class="walknav" role="group" aria-label="Guided comparisons">
+<button type="button" data-stage="0" aria-pressed="true">8% · Tight cap</button>
+<button type="button" data-stage="1" aria-pressed="false">30% · Middle cap</button>
+<button type="button" data-stage="2" aria-pressed="false">100% · Full discretion</button>
+<button type="button" data-stage="3" aria-pressed="false">Same loss, six merchants</button>
+</div><div class="walkbody"><div><h3 id="walkHeadline"></h3><p id="walkCopy"></p>
+<button type="button" class="link" id="walkNext"></button></div>
+<div class="odds"><table><caption id="oddsCaption">Chance that grants move to A</caption>
+<thead><tr><th scope="col">Who needs them more?</th><th scope="col">Without lobbying</th><th scope="col">With lobbying</th></tr></thead>
+<tbody><tr><th scope="row">A · 32% of rounds</th><td id="aBase"></td><td id="aActual"></td></tr>
+<tr><th scope="row">B · 68% of rounds</th><td id="bBase"></td><td id="bActual"></td></tr></tbody></table>
+<p class="small" id="oddsNote"></p>
+</div></div></section>
 <div class="shell">
 <aside class="panel controls" aria-label="Experiment controls">
 <div class="controlHead"><h2>Set the grant rule</h2><button type="button" class="link" id="reset">Reset</button></div>
-<div class="control"><div class="linehead"><label for="cap">Reassignment cap</label><output class="capbig" id="capValue" for="cap">30%</output></div>
-<input id="cap" type="range" min="0" max="100" step="0.1" value="30" aria-describedby="capHint">
+<div class="control"><div class="linehead"><label for="cap">Reassignment cap</label><output class="capbig" id="capValue" for="cap">8%</output></div>
+<input id="cap" type="range" min="0" max="100" step="1" value="8" aria-describedby="capHint">
 <div class="marks"><span>0%</span><span>100%</span></div>
-<p class="small" id="capHint">The share of grants the agency may redirect from group B to group A after learning who needs them more. The budget stays fixed.</p>
-<div class="presets" aria-label="Example caps"><button class="preset" data-cap="8">Tight · 8%</button><button class="preset" data-cap="30">Middle · 30%</button><button class="preset" data-cap="100">Full · 100%</button></div>
+<div class="grants" id="grantGrid" aria-hidden="true"></div>
+<div class="gridkey"><b id="canMove"></b><span id="mustStay"></span></div>
+<p class="small" id="capHint">Each square is one grant. In this model the agency either uses the full cap or leaves all 100 grants with B.</p>
 </div>
 <fieldset class="control"><legend>Who shares the loss in market B?</legend>
 <div class="choices"><button class="switch" data-k="4" aria-pressed="true">4 merchants</button><button class="switch" data-k="6" aria-pressed="false">6 merchants</button></div>
 <p class="small" id="stakes"></p></fieldset>
-<div class="intuition"><h3>Try full discretion</h3><p>Move the cap to 100%, then switch from four merchants to six. The customers and their spending stay the same. Does the best cap change?</p></div>
 </aside>
 <div class="right">
 <section class="panel chartcard" aria-label="Outcomes across caps">
@@ -120,16 +152,39 @@ details .choices{margin:11px 0 4px;max-width:350px}
 <div role="group" class="choices" aria-label="Wholesale ownership"><button data-supply="one" aria-pressed="true">Common wholesaler</button><button data-supply="split" aria-pressed="false">Separate wholesalers</button></div>
 <p id="supplierResult"></p><p>This comparison isolates the suppliers’ decision. The main charts show the retail example.</p></details>
 <details class="panel"><summary>How the example works</summary>
-<p>The standing rule gives grants to group B. The agency learns which group needs the money most and can redirect up to the cap to group A. Responding to need helps households. Automatically redirecting a grant would hurt households on average in this example.</p>
+<p>The legislature chooses the cap before knowing who needs the grants more. The agency and the merchants then observe need. Merchants decide whether to lobby. A final political shock helps determine whether the agency uses the cap. Even without lobbying, this uncertainty means the agency sometimes awards grants to the group with less need.</p>
+<p>The higher-need group has half the income of the other group. A needs the grants more in 32% of rounds, B in 68%. Moving a grant helps about as much in the first case as it hurts in the second. A merchant who pushes for A in both cases can therefore lower average welfare.</p>
 <p>One merchant gains 14.8¢ and the losing merchants together give up 20.8¢ per dollar redirected. Owners receive and spend their dividends. Every merchant faces the same cost of the first hour of lobbying, so dividing a loss among more owners can keep each one on the sidelines.</p>
-<p>For a cap <i>c</i> expressed as a share and a merchant’s absolute stake <i>t</i>, effort is max(0, 0.5 × <i>c</i> × <i>t</i> − 0.008) / 0.16. The change in reassignment probability is half of supporting effort minus half of total opposing effort. Welfare adds the value of responding to need and the effect of lobbying on awards, then deducts everyone’s lobbying costs.</p></details></div>
+<p>Household welfare counts how much the award is worth to the recipient, the profits received by business owners, and the time they give up to lobby. The graph averages over the two possible states of need. Its highest point gives the cap households would choose before learning who needs help.</p>
+<p>For a cap <i>c</i> expressed as a share and a merchant’s absolute stake <i>t</i>, effort is max(0, 0.5 × <i>c</i> × <i>t</i> − 0.008) / 0.16. The change in reassignment probability is half of supporting effort minus half of total opposing effort.</p></details></div>
 <p class="foot">A worked example from <cite>The Political Cost of Fiscal Flexibility</cite>. Values are model calculations.</p>
 <p class="sr" role="status" id="status" aria-live="polite"></p>
 </main>
 <script>
 'use strict';
-const model = { gain: .148, loss: .208, density: .5, firstHour: .008, curvature: .16, needValue: .03888, meanValue: -1.14 };
-const state = {cap: .30, owners: 4, view: 'welfare', supply: 'one'};
+const model = { gain: .148, loss: .208, density: .5, firstHour: .008, curvature: .16, weightOnNeed: 2/15 };
+const needStates = [{frequency: .32, value: 2.94}, {frequency: .68, value: -3.06}];
+for (const need of needStates) {
+  need.withoutLobbying = .5 + model.density * model.weightOnNeed * need.value;
+}
+model.needValue = needStates.reduce((sum, need) => sum + need.frequency * need.withoutLobbying * need.value, 0);
+model.meanValue = needStates.reduce((sum, need) => sum + need.frequency * need.value, 0);
+const initial = {cap: .08, owners: 4, view: 'welfare', supply: 'one'};
+const state = {...initial};
+const stages = [
+  {cap: 8, owners: 4, headline: 'Eight grants can move. Nobody lobbies.',
+    copy: 'The agency learns who needs help, so it sends the eight grants to A more often when A is in greater need. Too little is at stake for any merchant to spend time lobbying. This small amount of discretion helps households.',
+    next: 'Raise the cap to 30% →'},
+  {cap: 30, owners: 4, headline: 'Only A’s merchant speaks up.',
+    copy: 'Thirty grants are worth lobbying over for A’s merchant. Each of the four merchants in B stands to lose too little to act. The push toward A matters even when B needs the money more, which happens in 68% of rounds. Households now do worse than if all 100 grants had stayed with B.',
+    next: 'Allow all 100 grants to move →'},
+  {cap: 100, owners: 4, headline: 'At full discretion, the other side speaks up.',
+    copy: 'Each of B’s four merchants now has enough to lose to lobby. Together they outweigh A’s merchant. That makes a move to A less likely in both states, including the more common one in which B needs help. The agency can still move all 100 when A needs them. Even after counting everyone’s time, this cap gives households the highest average welfare.',
+    next: 'Keep the cap and split the loss six ways →'},
+  {cap: 100, owners: 6, headline: 'The same stores lose the same sales. Who owns them matters.',
+    copy: 'Keep all 100 grants in play and divide B’s loss among six independent owners. All six lobby, but each stands to lose less and their combined effort falls. Now A’s merchant outweighs them. Households would do better with a cap near 12%, where the agency can respond to need and little lobbying takes place.',
+    next: 'Try the six-merchant optimum →'}
+];
 const el = id => document.getElementById(id);
 const EPS = 1e-10;
 
@@ -177,6 +232,44 @@ function selectButtons(attr, value) {
   document.querySelectorAll('button[data-' + attr + ']').forEach(button =>
     button.setAttribute('aria-pressed', String(button.getAttribute('data-' + attr) === String(value))));
 }
+function currentStage() {
+  return stages.findIndex(stage => stage.owners === state.owners && stage.cap === Math.round(state.cap * 100));
+}
+function showStage(index) {
+  const stage = stages[index];
+  state.owners = stage.owners;
+  setCap(stage.cap);
+}
+function renderWalkthrough(res, overview) {
+  const count = Math.round(100 * state.cap);
+  const stageIndex = currentStage();
+  const stage = stages[stageIndex];
+  const atSixBest = state.owners === 6 && count === Math.round(100 * optimum[6]);
+  selectButtons('stage', stageIndex);
+  el('walkHeadline').textContent = stage ? stage.headline : atSixBest ? 'Twelve grants leave room to respond to need.' :
+    'Your comparison: ' + percent(state.cap) + ' cap, ' + state.owners + ' opposing merchants.';
+  el('walkCopy').textContent = stage ? stage.copy : atSixBest ?
+    'With six independent owners, this is the best whole-grant cap. A’s merchant has just begun to lobby. Households gain from the agency’s ability to redirect grants when A needs them, while the influence on awards and the time spent lobbying are both small.' : overview;
+  el('walkNext').textContent = stage ? stage.next : 'Restart with 8 grants and four merchants →';
+  el('canMove').textContent = count + ' can move to A';
+  el('mustStay').textContent = (100 - count) + ' must stay in B';
+  Array.from(el('grantGrid').children).forEach((square, i) => square.classList.toggle('available', i < count));
+  el('oddsCaption').textContent = count === 0 ? 'Chance that any grant moves to A' :
+    'Chance the agency moves ' + count + (count === 1 ? ' grant' : ' grants') + ' to A';
+  needStates.forEach((need, i) => {
+    const prefix = i === 0 ? 'a' : 'b';
+    const base = count === 0 ? 0 : 100 * need.withoutLobbying;
+    el(prefix + 'Base').textContent = base.toFixed(1) + '%';
+    el(prefix + 'Actual').textContent = (base + res.pressure).toFixed(1) + '%';
+  });
+  let note = 'Other political pressures make the agency’s decision uncertain even when no merchant lobbies.';
+  if (count === 0) note = 'Fixed eligibility leaves all 100 grants with B, whichever group has greater need.';
+  else if (Math.abs(res.pressure) > EPS) {
+    note = 'Even when B needs the grants more, lobbying ' + (res.pressure > 0 ? 'raises' : 'lowers') +
+      ' the chance of moving them to A by ' + Math.abs(res.pressure).toFixed(2) + ' percentage points.';
+  }
+  el('oddsNote').textContent = note;
+}
 function render() {
   const c = state.cap, k = state.owners, res = outcomes(c, k);
   const isWelfare = state.view === 'welfare';
@@ -184,10 +277,10 @@ function render() {
   el('capValue').textContent = percent(c);
   el('cap').setAttribute('aria-valuetext', percent(c) + ' of grants');
   selectButtons('k', k); selectButtons('view', state.view); selectButtons('supply', state.supply);
-  el('stakes').textContent = 'A dollar redirected gains one merchant 14.8¢. The same 20.8¢ loss is split ' +
+  el('stakes').textContent = 'For every grant dollar moved to A, one merchant earns 14.8¢ in extra profit. A total loss of 20.8¢ in B is split ' +
     k + ' ways in B, about ' + (model.loss * 100 / k).toFixed(1) + '¢ per merchant.';
   el('chartTitle').textContent = isWelfare ? 'Household welfare' : 'Pressure on the agency';
-  el('units').textContent = isWelfare ? 'Expected utility relative to fixed eligibility, after lobbying costs'
+  el('units').textContent = isWelfare ? 'Above zero, households do better on average than if all 100 grants stayed with B. Lobbying time counts as a cost.'
     : 'Change in the chance of reassignment, in percentage points';
   el('baseLegend').hidden = !isWelfare;
   el('baseLegend').style.display = isWelfare ? '' : 'none';
@@ -210,10 +303,12 @@ function render() {
   let welfareCopy;
   if (c < EPS) welfareCopy = 'The agency follows the standing rule. This defines zero on the welfare scale.';
   else if (res.forPP < EPS) welfareCopy = 'At this tight cap the agency can respond to need before lobbying becomes worthwhile. Welfare follows the dotted benchmark.';
-  else if (res.welfare < -EPS) welfareCopy = 'Households would do better under fixed eligibility. At this cap, the value of responding to need falls short of the combined political distortion and lobbying costs.';
+  else if (res.welfare < -EPS && res.againstPP < EPS) welfareCopy = 'A’s merchant pushes the agency to move grants even when B needs them more. At this cap that pressure and the time spent lobbying outweigh the benefit of responding to need.';
+  else if (res.welfare < -EPS) welfareCopy = 'Keeping all 100 grants with B would give households higher average welfare. The opportunity to target need at this cap is worth less than the combined effect of lobbying on awards and the time it takes.';
   else if (res.pressure < -EPS) welfareCopy = 'Opposition offsets the beneficiary’s influence. After paying for both sides’ efforts, households still gain relative to fixed eligibility.';
   else welfareCopy = 'Households gain relative to fixed eligibility. The gap from the dotted line includes both the change in awards and the time spent lobbying.';
   el('chartCopy').textContent = isWelfare ? welfareCopy : 'Above zero, lobbying makes reassignment more likely. Below zero, it makes reassignment less likely. At the same cap, the gap between the curves comes entirely from how many firms share the loss.';
+  renderWalkthrough(res, entry + ' ' + welfareCopy);
   const offices = state.supply === 'one' ? 1 : k;
   const supplierEffort = effort(c, .10 / offices);
   const threshold = model.firstHour / (model.density * .10 / offices);
@@ -276,22 +371,28 @@ function draw() {
 }
 
 function setCap(percentValue) {
-  state.cap = Math.max(0, Math.min(100, percentValue)) / 100;
+  state.cap = Math.round(Math.max(0, Math.min(100, percentValue))) / 100;
   render();
 }
 el('cap').addEventListener('input', e=>setCap(Number(e.target.value)));
-document.querySelectorAll('[data-cap]').forEach(b=>b.addEventListener('click',()=>setCap(Number(b.dataset.cap))));
+document.querySelectorAll('[data-stage]').forEach(b=>b.addEventListener('click',()=>showStage(Number(b.dataset.stage))));
+el('walkNext').addEventListener('click',()=>{
+  const current = currentStage();
+  if (current === stages.length - 1) setCap(optimum[state.owners] * 100);
+  else showStage(current + 1);
+});
 document.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{state.owners=Number(b.dataset.k);render();}));
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{state.view=b.dataset.view;render();}));
 document.querySelectorAll('[data-supply]').forEach(b=>b.addEventListener('click',()=>{state.supply=b.dataset.supply;render();}));
 el('best').addEventListener('click',()=>setCap(optimum[state.owners]*100));
-el('reset').addEventListener('click',()=>{Object.assign(state,{cap:.30,owners:4,view:'welfare',supply:'one'});render();});
+el('reset').addEventListener('click',()=>{Object.assign(state,initial);render();});
 el('plot').addEventListener('click',event=>{
   const rect=event.currentTarget.getBoundingClientRect(), b=chartBounds(rect.width,rect.height);
   if(event.clientY-rect.top < b.top || event.clientY-rect.top>b.bottom) return;
-  setCap(Math.round(1000*(event.clientX-rect.left-b.left)/(b.right-b.left))/10);
+  setCap(100*(event.clientX-rect.left-b.left)/(b.right-b.left));
 });
 window.addEventListener('resize',draw);
+for (let i = 0; i < 100; i++) el('grantGrid').appendChild(document.createElement('i'));
 render();
 </script>
 </body></html>
