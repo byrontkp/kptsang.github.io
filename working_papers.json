@@ -1,15 +1,16 @@
 [
 {
-  "date": "2026-11-18",
+  "date": "2026-12-12",
   "year": 2026,
-  "month": 11,
+  "month": 12,
   "title": "How Much Must the Breakeven Inflation Wedge Vary?",
   "authors": [
     "Kwok Ping Tsang"
   ],
-  "status_note": "November 2026, under review.",
+  "status_note": "revised December 2026.",
   "links": {
-    "pdf": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7727221"
+    "pdf": "/assets/papers/20261212_breakeven_inflation_wedge.pdf",
+    "ssrn": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7727221"
   }
 },
 {
