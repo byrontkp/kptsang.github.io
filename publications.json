@@ -1,5 +1,22 @@
 [
 {
+  "id": "tsang-yip-efbn",
+  "title": "Treasury Bill Issuance and Money Market Rates in Hong Kong: Evidence from a Staged Issuance Process",
+  "authors": [
+    "Kwok Ping Tsang",
+    "Cloud Yip"
+  ],
+  "year": 2026,
+  "venue": "Journal of Asian Economics",
+  "links": {
+    "pdf": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6233839"
+  },
+  "type": "publication",
+  "status": "accepted",
+  "status_note": "forthcoming",
+  "date": "2026"
+},
+{
   "id": "tsang-leung-migration-talk-platform-overlap",
   "title": "Migration Talk and Platform Overlap: Network Exposure in #EconTwitter",
   "authors": [
