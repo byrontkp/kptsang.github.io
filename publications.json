@@ -29,8 +29,8 @@
     "pdf": "/assets/papers/LT_rne_2026.pdf"
   },
   "type": "publication",
-  "status": "accepted",
-  "status_note": "accepted",
+  "status": "published",
+  "status_note": "25(3–4), pp. 177–203",
   "date": "2026"
 },
 {
@@ -42,11 +42,11 @@
     "year": 2026,
     "venue": "Economics and Philosophy",
     "links": {
-      "pdf": "https://drive.google.com/file/d/1NEq5EjiUaEV-1urOd2w6HAnF4JPACpoE/view?usp=drive_link"
+      "pdf": "/assets/papers/EP_2026.pdf"
     },
     "type": "publication",
-    "status": "accepted",
-    "status_note": "forthcoming",
+    "status": "published",
+    "status_note": "published online September 21",
     "date": "2026"
   },
     {
@@ -62,8 +62,8 @@
     "package": "https://drive.google.com/file/d/1YACeuFiriG_T4AW3vpIeHJywFbdjuxSo/view?usp=drive_link"
     },
     "type": "publication",
-    "status": "accepted",
-    "status_note": "forthcoming",
+    "status": "published",
+    "status_note": "published online June 10",
     "date": "2026"
   },
   {
